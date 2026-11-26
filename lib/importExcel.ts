@@ -139,7 +139,10 @@ export async function lireClasseur(base64: string): Promise<Feuille[]> {
       const cellules: Cellule[] = [];
       for (let c = 1; c <= Math.min(ws.columnCount || 30, 40); c++) {
         const cell = row.getCell(c);
-        let v: any = cell.value;
+        // Cellule fusionnée (ex. « Poste » fusionné sur toutes les lignes de ses candidats) :
+        // seule la première case garde la valeur, sinon chaque candidat deviendrait un poste
+        const fusionneeSecondaire = cell.isMerged && cell.master && cell.master.address !== cell.address;
+        let v: any = fusionneeSecondaire ? null : cell.value;
         if (v && typeof v === "object" && !(v instanceof Date)) {
           if ("result" in v) v = v.result ?? null;
           else if ("richText" in v) v = v.richText.map((t: any) => t.text).join("");
